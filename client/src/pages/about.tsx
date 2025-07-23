@@ -1,4 +1,4 @@
-import { Terminal, Zap, Heart, Search, Shuffle, Star } from "lucide-react";
+import { Search, Shuffle } from "lucide-react";
 import Layout from "@/components/layout";
 
 export default function About() {
@@ -33,7 +33,7 @@ export default function About() {
       </div>
 
       {/* Features Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div className="bg-crt-dark border border-retro-gray rounded p-6">
           <div className="flex items-center mb-4">
             <Search className="w-6 h-6 text-terminal-green mr-3" />
@@ -54,45 +54,7 @@ export default function About() {
           </div>
         </div>
 
-        <div className="bg-crt-dark border border-retro-gray rounded p-6">
-          <div className="flex items-center mb-4">
-            <Heart className="w-6 h-6 text-neon-pink mr-3" />
-            <h3 className="text-lg font-pixel text-neon-pink">FAVORITES</h3>
-          </div>
-          <div className="text-retro-gray text-sm">
-            Collect and organize your favorite cat memes in your personal retro vault.
-          </div>
-        </div>
 
-        <div className="bg-crt-dark border border-retro-gray rounded p-6">
-          <div className="flex items-center mb-4">
-            <Terminal className="w-6 h-6 text-terminal-green mr-3" />
-            <h3 className="text-lg font-pixel terminal-text">RETRO INTERFACE</h3>
-          </div>
-          <div className="text-retro-gray text-sm">
-            Authentic 1980s computing experience with CRT monitor effects and terminal aesthetics.
-          </div>
-        </div>
-
-        <div className="bg-crt-dark border border-retro-gray rounded p-6">
-          <div className="flex items-center mb-4">
-            <Star className="w-6 h-6 text-amber mr-3" />
-            <h3 className="text-lg font-pixel text-amber">RATING SYSTEM</h3>
-          </div>
-          <div className="text-retro-gray text-sm">
-            Rate and discover the best cat memes based on community ratings and view counts.
-          </div>
-        </div>
-
-        <div className="bg-crt-dark border border-retro-gray rounded p-6">
-          <div className="flex items-center mb-4">
-            <Zap className="w-6 h-6 text-neon-pink mr-3" />
-            <h3 className="text-lg font-pixel text-neon-pink">CATEGORIES</h3>
-          </div>
-          <div className="text-retro-gray text-sm">
-            Browse organized categories like GRUMPY, KEYBOARD, LASER, and more for targeted discovery.
-          </div>
-        </div>
       </div>
 
       {/* System Specifications */}
