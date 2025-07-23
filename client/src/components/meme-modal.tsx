@@ -1,4 +1,4 @@
-import { X, Share, Download, Eye, Copy } from "lucide-react";
+import { X, Share, Download, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { TenorMeme } from "@shared/schema";
 
@@ -72,13 +72,7 @@ export default function MemeModal({ meme, isOpen, onClose }: MemeModalProps) {
     }
   };
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <span key={i} className={i < rating ? "text-amber" : "text-retro-gray"}>
-        ★
-      </span>
-    ));
-  };
+
 
   if (!isOpen) return null;
 
@@ -97,11 +91,6 @@ export default function MemeModal({ meme, isOpen, onClose }: MemeModalProps) {
           {/* Header */}
           <div className="mb-6">
             <h2 className="text-2xl font-pixel terminal-text mb-2">{meme.title}</h2>
-            <div className="text-retro-gray text-sm">
-              CATEGORY: {meme.category} • SIZE: {meme.size} • 
-              <Eye className="inline-block w-4 h-4 mx-1" />
-              {meme.viewCount} VIEWS
-            </div>
           </div>
 
           {/* Image */}
@@ -113,13 +102,7 @@ export default function MemeModal({ meme, isOpen, onClose }: MemeModalProps) {
             />
           </div>
 
-          {/* Rating */}
-          <div className="mb-6 text-center">
-            <div className="text-retro-gray text-sm mb-2">RATING:</div>
-            <div className="text-2xl">
-              {renderStars(meme.rating)}
-            </div>
-          </div>
+
 
           {/* Tags */}
           {meme.tags && meme.tags.length > 0 && (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, Share, Copy } from "lucide-react";
+import { Share, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { TenorMeme } from "@shared/schema";
 
@@ -65,13 +65,7 @@ export default function MemeCard({ meme, onView }: MemeCardProps) {
     }
   };
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <span key={i} className={i < rating ? "text-amber" : "text-retro-gray"}>
-        ★
-      </span>
-    ));
-  };
+
 
   return (
     <div 
@@ -96,20 +90,8 @@ export default function MemeCard({ meme, onView }: MemeCardProps) {
         )}
       </div>
       
-      <div className="text-terminal-green font-pixel text-sm mb-2">
+      <div className="text-terminal-green font-pixel text-sm mb-4">
         {meme.title}
-      </div>
-      
-      <div className="text-retro-gray text-xs mb-3 flex items-center justify-between">
-        <span>SIZE: {meme.size}</span>
-        <span className="flex items-center gap-1">
-          RATING: {renderStars(meme.rating)}
-        </span>
-      </div>
-      
-      <div className="text-retro-gray text-xs mb-3">
-        <Eye className="inline-block w-3 h-3 mr-1" />
-        {meme.viewCount} views • {meme.category}
       </div>
       
       <div className="flex space-x-2">
