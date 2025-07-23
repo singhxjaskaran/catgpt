@@ -37,10 +37,10 @@ export default function Random() {
       {/* Random Generator Header */}
       <div className="mb-8">
         <h2 className="text-2xl font-pixel terminal-text mb-6">
-          [ RANDOM MEME GENERATOR ]
+          [ RANDOM CAT GIF GENERATOR ]
         </h2>
         <div className="text-retro-gray text-sm">
-          QUANTUM CAT MEME RANDOMIZER • POWERED BY FELINE ALGORITHMS
+          LIVE CAT GIF RANDOMIZER • POWERED BY TENOR API
         </div>
       </div>
 
@@ -69,7 +69,7 @@ export default function Random() {
             <div className="mb-4">
               {isGenerating && (
                 <div className="text-terminal-green text-sm mb-2">
-                  GENERATING QUANTUM CAT MEME...
+                  GENERATING LIVE CAT GIF...
                 </div>
               )}
               <div className="bg-crt-black border border-retro-gray h-6 rounded overflow-hidden">
@@ -151,10 +151,10 @@ export default function Random() {
       <div className="bg-crt-dark border border-retro-gray rounded p-6">
         <h3 className="text-lg font-pixel terminal-text mb-4">[ HOW IT WORKS ]</h3>
         <div className="text-retro-gray text-sm space-y-2">
-          <div>• QUANTUM ALGORITHMS SELECT MEMES FROM THE CATGPT DATABASE</div>
-          <div>• EACH GENERATION IS TRULY RANDOM USING FELINE UNPREDICTABILITY</div>
-          <div>• NO TWO CONSECUTIVE GENERATIONS ARE THE SAME</div>
-          <div>• POWERED BY SCHRÖDINGER'S CAT PROBABILITY ENGINE</div>
+          <div>• LIVE API CALLS FETCH RANDOM CAT GIFS FROM TENOR DATABASE</div>
+          <div>• EACH GENERATION USES DIFFERENT SEARCH TERMS FOR VARIETY</div>
+          <div>• RESULTS ARE PULLED FROM DIFFERENT POSITIONS IN SEARCH RESULTS</div>
+          <div>• POWERED BY TENOR'S EXTENSIVE CAT GIF COLLECTION</div>
         </div>
       </div>
 

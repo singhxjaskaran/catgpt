@@ -68,7 +68,7 @@ export default function Home() {
       {/* Meme Gallery */}
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-pixel terminal-text">[ RECENT MEMES ]</h2>
+          <h2 className="text-2xl font-pixel terminal-text">[ LIVE CAT GIFS FROM TENOR ]</h2>
           <div className="flex space-x-2">
             <button className="retro-btn px-4 py-2 text-xs">GRID</button>
             <button className="retro-btn px-4 py-2 text-xs opacity-50">LIST</button>
@@ -108,7 +108,7 @@ export default function Home() {
         <h3 className="text-xl font-pixel text-amber mb-4">[ RANDOM MEME GENERATOR ]</h3>
         <div className="flex items-center justify-between">
           <div className="flex-1 mr-4">
-            <div className="text-terminal-green text-sm mb-2">READY TO GENERATE RANDOM CAT MEME...</div>
+            <div className="text-terminal-green text-sm mb-2">READY TO GENERATE RANDOM CAT GIF FROM TENOR...</div>
             <div className="bg-crt-black border border-retro-gray h-4 rounded">
               <div className="bg-terminal-green h-full rounded" style={{ width: "100%" }}></div>
             </div>

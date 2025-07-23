@@ -46,7 +46,7 @@ export default function SearchTerminal({ onSearch, isLoading = false }: SearchTe
       </form>
       
       <div className="mt-4 text-xs text-retro-gray">
-        SEARCH FILTERS: [ TYPE: ALL ] [ DATE: ANY ] [ RATING: ★★★+ ]
+        POWERED BY TENOR API • CAT GIFS ONLY • TRY: "funny", "cute", "grumpy", "dancing"
       </div>
     </div>
   );

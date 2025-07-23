@@ -61,12 +61,13 @@ export default function Search() {
     ╔═══════════════════════════════════════╗
     ║     ENTER SEARCH TERMS TO BEGIN       ║
     ║                                       ║
-    ║  TRY: "keyboard", "grumpy", "laser"   ║
+    ║  TRY: "funny", "cute", "grumpy"       ║
+    ║       "dancing", "sleeping", "happy"  ║
     ╚═══════════════════════════════════════╝
               `}</pre>
             </div>
             <div className="text-retro-gray">
-              USE THE TERMINAL ABOVE TO SEARCH FOR CAT MEMES
+              USE THE TERMINAL ABOVE TO SEARCH FOR LIVE CAT GIFS FROM TENOR
             </div>
           </div>
         ) : searchLoading ? (

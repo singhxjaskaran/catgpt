@@ -8,10 +8,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Meme routes
   app.get("/api/memes", async (req, res) => {
     try {
-      const memes = await storage.getAllMemes();
+      // Use Tenor API for trending cat GIFs on homepage
+      const tenorApiKey = process.env.TENOR_API_KEY;
+      if (!tenorApiKey) {
+        return res.status(500).json({ message: "Tenor API key not configured" });
+      }
+
+      const tenorUrl = `https://tenor.googleapis.com/v2/search?q=cat%20funny&key=${tenorApiKey}&client_key=catgpt&limit=8&media_filter=gif`;
+      
+      const response = await fetch(tenorUrl);
+      if (!response.ok) {
+        throw new Error(`Tenor API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      // Transform Tenor results to match our meme structure
+      const memes = data.results.map((gif: any, index: number) => ({
+        id: `tenor_${gif.id}`,
+        title: gif.content_description || `FEATURED_CAT_${index + 1}.GIF`,
+        filename: `${gif.id}.gif`,
+        imageUrl: gif.media_formats.gif?.url || gif.media_formats.mediumgif?.url,
+        category: "FEATURED",
+        size: gif.media_formats.gif?.size || "UNKNOWN",
+        rating: Math.floor(Math.random() * 5) + 1,
+        tags: gif.tags || [],
+        viewCount: Math.floor(Math.random() * 10000) + 100,
+        created: new Date().toISOString()
+      }));
+
       res.json(memes);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch memes" });
+      console.error('Featured cat GIFs error:', error);
+      // Fallback to local storage if Tenor fails
+      try {
+        const memes = await storage.getAllMemes();
+        res.json(memes);
+      } catch (fallbackError) {
+        res.status(500).json({ message: "Failed to fetch cat GIFs" });
+      }
     }
   });
 
@@ -21,10 +56,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!query) {
         return res.status(400).json({ message: "Search query is required" });
       }
-      const memes = await storage.searchMemes(query);
+
+      // Use Tenor API for live cat GIF search
+      const tenorApiKey = process.env.TENOR_API_KEY;
+      if (!tenorApiKey) {
+        return res.status(500).json({ message: "Tenor API key not configured" });
+      }
+
+      // Ensure cat-related search by prefixing with "cat"
+      const catQuery = query.toLowerCase().includes('cat') ? query : `cat ${query}`;
+      const limit = 20;
+      const tenorUrl = `https://tenor.googleapis.com/v2/search?q=${encodeURIComponent(catQuery)}&key=${tenorApiKey}&client_key=catgpt&limit=${limit}&media_filter=gif`;
+      
+      const response = await fetch(tenorUrl);
+      if (!response.ok) {
+        throw new Error(`Tenor API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      // Transform Tenor results to match our meme structure
+      const memes = data.results.map((gif: any, index: number) => ({
+        id: `tenor_${gif.id}`,
+        title: gif.content_description || `CAT_GIF_${index + 1}.GIF`,
+        filename: `${gif.id}.gif`,
+        imageUrl: gif.media_formats.gif?.url || gif.media_formats.mediumgif?.url,
+        category: "TENOR",
+        size: gif.media_formats.gif?.size || "UNKNOWN",
+        rating: Math.floor(Math.random() * 5) + 1,
+        tags: gif.tags || [],
+        viewCount: Math.floor(Math.random() * 10000) + 100,
+        created: new Date().toISOString()
+      }));
+
       res.json(memes);
     } catch (error) {
-      res.status(500).json({ message: "Failed to search memes" });
+      console.error('Tenor search error:', error);
+      res.status(500).json({ message: "Failed to search cat GIFs" });
     }
   });
 
@@ -40,13 +108,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/memes/random", async (req, res) => {
     try {
-      const meme = await storage.getRandomMeme();
-      if (!meme) {
-        return res.status(404).json({ message: "No memes available" });
+      // Use Tenor API for random cat GIF
+      const tenorApiKey = process.env.TENOR_API_KEY;
+      if (!tenorApiKey) {
+        return res.status(500).json({ message: "Tenor API key not configured" });
       }
+
+      // Random cat search terms for variety
+      const catTerms = ['cat funny', 'cute cat', 'cat reaction', 'cat meme', 'silly cat', 'cat dancing', 'cat sleeping', 'grumpy cat'];
+      const randomTerm = catTerms[Math.floor(Math.random() * catTerms.length)];
+      const randomOffset = Math.floor(Math.random() * 50); // Get from different positions
+      
+      const tenorUrl = `https://tenor.googleapis.com/v2/search?q=${encodeURIComponent(randomTerm)}&key=${tenorApiKey}&client_key=catgpt&limit=1&pos=${randomOffset}&media_filter=gif`;
+      
+      const response = await fetch(tenorUrl);
+      if (!response.ok) {
+        throw new Error(`Tenor API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      if (!data.results || data.results.length === 0) {
+        return res.status(404).json({ message: "No cat GIFs available" });
+      }
+
+      const gif = data.results[0];
+      const meme = {
+        id: `tenor_${gif.id}`,
+        title: gif.content_description || `RANDOM_CAT_GIF.GIF`,
+        filename: `${gif.id}.gif`,
+        imageUrl: gif.media_formats.gif?.url || gif.media_formats.mediumgif?.url,
+        category: "RANDOM",
+        size: gif.media_formats.gif?.size || "UNKNOWN",
+        rating: Math.floor(Math.random() * 5) + 1,
+        tags: gif.tags || [],
+        viewCount: Math.floor(Math.random() * 10000) + 100,
+        created: new Date().toISOString()
+      };
+
       res.json(meme);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch random meme" });
+      console.error('Random cat GIF error:', error);
+      res.status(500).json({ message: "Failed to fetch random cat GIF" });
     }
   });
 
