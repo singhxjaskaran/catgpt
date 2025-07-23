@@ -101,10 +101,6 @@ export default function Home() {
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-pixel terminal-text">[ DOOMSCROLL CAT GIFS ]</h2>
-          <div className="flex space-x-2">
-            <button className="retro-btn px-4 py-2 text-xs">GRID</button>
-            <button className="retro-btn px-4 py-2 text-xs opacity-50">LIST</button>
-          </div>
         </div>
 
         {memesLoading ? (
