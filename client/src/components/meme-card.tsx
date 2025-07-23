@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, Eye, Share } from "lucide-react";
+import { Heart, Eye, Share, Copy } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -57,6 +57,38 @@ export default function MemeCard({ meme, isFavorite = false, onView }: MemeCardP
       toast({
         title: "Link copied!",
         description: "Meme link copied to clipboard",
+      });
+    }
+  };
+
+  const handleCopyImage = async () => {
+    try {
+      const response = await fetch(meme.imageUrl);
+      const blob = await response.blob();
+      
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            [blob.type]: blob
+          })
+        ]);
+        toast({
+          title: "Image copied!",
+          description: `${meme.title} copied to clipboard`,
+        });
+      } else {
+        // Fallback: copy image URL
+        await navigator.clipboard.writeText(meme.imageUrl);
+        toast({
+          title: "Image URL copied!",
+          description: "Image URL copied to clipboard",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Copy failed",
+        description: "Could not copy image to clipboard",
+        variant: "destructive",
       });
     }
   };
@@ -127,6 +159,15 @@ export default function MemeCard({ meme, isFavorite = false, onView }: MemeCardP
           disabled={favoriteMutation.isPending}
         >
           <Heart className={`w-3 h-3 ${isFavorite ? 'fill-current' : ''}`} />
+        </button>
+        <button 
+          className="retro-btn px-3 py-1 text-xs"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleCopyImage();
+          }}
+        >
+          <Copy className="w-3 h-3" />
         </button>
         <button 
           className="retro-btn px-3 py-1 text-xs"

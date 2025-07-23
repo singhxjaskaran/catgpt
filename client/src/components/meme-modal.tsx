@@ -1,4 +1,4 @@
-import { X, Heart, Share, Download, Eye } from "lucide-react";
+import { X, Heart, Share, Download, Eye, Copy } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -66,6 +66,38 @@ export default function MemeModal({ meme, isOpen, onClose, isFavorite = false }:
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const handleCopyImage = async () => {
+    try {
+      const response = await fetch(meme.imageUrl);
+      const blob = await response.blob();
+      
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            [blob.type]: blob
+          })
+        ]);
+        toast({
+          title: "Image copied!",
+          description: `${meme.title} copied to clipboard`,
+        });
+      } else {
+        // Fallback: copy image URL
+        await navigator.clipboard.writeText(meme.imageUrl);
+        toast({
+          title: "Image URL copied!",
+          description: "Image URL copied to clipboard",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Copy failed",
+        description: "Could not copy image to clipboard",
+        variant: "destructive",
+      });
+    }
   };
 
   const renderStars = (rating: number) => {
@@ -145,6 +177,14 @@ export default function MemeModal({ meme, isOpen, onClose, isFavorite = false }:
             >
               <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
               {isFavorite ? 'UNFAVORITE' : 'FAVORITE'}
+            </button>
+            
+            <button
+              onClick={handleCopyImage}
+              className="retro-btn px-6 py-2 flex items-center gap-2"
+            >
+              <Copy className="w-4 h-4" />
+              COPY
             </button>
             
             <button
