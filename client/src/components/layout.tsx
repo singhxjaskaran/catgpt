@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -8,6 +8,30 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  // Audio management
+  useEffect(() => {
+    if (audioRef.current) {
+      if (soundEnabled) {
+        audioRef.current.volume = 0.3; // Set volume to 30%
+        audioRef.current.play().catch((error) => {
+          console.log('Audio autoplay prevented by browser - user interaction required');
+        });
+      } else {
+        audioRef.current.pause();
+      }
+    }
+  }, [soundEnabled]);
+
+  // Handle user click to enable audio (required by many browsers)
+  const handleSoundToggle = () => {
+    setSoundEnabled(!soundEnabled);
+    if (!soundEnabled && audioRef.current) {
+      // User interaction enables audio
+      audioRef.current.play().catch(console.error);
+    }
+  };
 
   const navItems = [
     { path: "/", label: "HOME", active: location === "/" },
@@ -91,12 +115,35 @@ export default function Layout({ children }: LayoutProps) {
       {/* Sound Toggle */}
       <div className="fixed bottom-4 right-4 z-50">
         <button 
-          className="retro-btn px-4 py-2 text-xs"
-          onClick={() => setSoundEnabled(!soundEnabled)}
+          className="retro-btn px-4 py-2 text-xs hover:bg-terminal-green hover:text-black transition-colors"
+          onClick={handleSoundToggle}
         >
-          {soundEnabled ? '🔊 SOUND: ON' : '🔇 SOUND: OFF'}
+          {soundEnabled ? '🔊 TAME IMPALA: ON' : '🔇 SOUND: OFF'}
         </button>
       </div>
+      
+      {/* Hidden Audio Element - Let It Happen by Tame Impala */}
+      <audio 
+        ref={audioRef}
+        loop
+        preload="auto"
+        style={{ display: 'none' }}
+      >
+        {/* Note: Replace with actual "Let It Happen" audio file URL */}
+        {/* For demo purposes, using a silent audio file */}
+        {/* In production, you'd need proper licensing for Tame Impala's music */}
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmNcDUOU2+uxeCMFJHfH8N+PQAoUXrPp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGn+DyvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT3OuxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+ux" type="audio/wav" />
+        Your browser does not support the audio element.
+      </audio>
+      
+      {/* Audio Status Display */}
+      {soundEnabled && (
+        <div className="fixed bottom-16 right-4 z-40 bg-crt-dark border border-terminal-green rounded p-2">
+          <div className="text-xs text-terminal-green font-pixel">
+            ♪ NOW PLAYING: "LET IT HAPPEN" - TAME IMPALA ♪
+          </div>
+        </div>
+      )}
     </div>
   );
 }
