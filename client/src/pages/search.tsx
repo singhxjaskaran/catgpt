@@ -21,7 +21,14 @@ export default function Search() {
 
   // Fetch search results
   const { data: searchResults = [], isLoading: searchLoading } = useQuery<Meme[]>({
-    queryKey: ["/api/memes/search", { q: searchQuery }],
+    queryKey: ["/api/memes/search", searchQuery],
+    queryFn: async () => {
+      const response = await fetch(`/api/memes/search?q=${encodeURIComponent(searchQuery)}`);
+      if (!response.ok) {
+        throw new Error('Search failed');
+      }
+      return response.json();
+    },
     enabled: !!searchQuery,
   });
 
