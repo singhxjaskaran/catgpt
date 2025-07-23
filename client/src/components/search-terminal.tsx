@@ -8,10 +8,21 @@ interface SearchTerminalProps {
 
 export default function SearchTerminal({ onSearch, isLoading = false }: SearchTerminalProps) {
   const [query, setQuery] = useState("");
+  const [showMeowCommands, setShowMeowCommands] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
+      // Easter egg: Check if user typed "meow"
+      if (query.toLowerCase().includes('meow')) {
+        setShowMeowCommands(true);
+        setTimeout(() => setShowMeowCommands(false), 5000);
+        console.log('🐱 HIDDEN MEOW COMMANDS:');
+        console.log('• meow search - Ultra fast cat search');
+        console.log('• meow random - Generate 10 random cats');
+        console.log('• meow purr - Activate stealth mode');
+        console.log('• meow help - Show cat wisdom');
+      }
       onSearch(query.trim());
       setQuery(""); // Clear input after search
     }
@@ -53,6 +64,21 @@ export default function SearchTerminal({ onSearch, isLoading = false }: SearchTe
       {query.trim() && (
         <div className="mt-2 text-xs text-amber font-pixel">
           Press SEARCH or ENTER to find "{query}" cat GIFs
+        </div>
+      )}
+
+      {/* Meow Easter Egg */}
+      {showMeowCommands && (
+        <div className="mt-4 bg-neon-pink bg-opacity-20 border border-neon-pink rounded p-3">
+          <div className="text-neon-pink font-pixel text-sm mb-2">
+            🐱 HIDDEN MEOW COMMANDS DISCOVERED!
+          </div>
+          <div className="text-xs text-terminal-green space-y-1">
+            <div>• meow search - Ultra fast cat search</div>
+            <div>• meow random - Generate 10 random cats</div>
+            <div>• meow purr - Activate stealth mode</div>
+            <div>• meow help - Show cat wisdom</div>
+          </div>
         </div>
       )}
     </div>

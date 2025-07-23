@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "./pages/home";
 import Search from "./pages/search";
 import Random from "./pages/random";
+import AMA from "./pages/ama";
 import About from "./pages/about";
 import NotFound from "./pages/not-found";
 
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/search" component={Search} />
       <Route path="/random" component={Random} />
+      <Route path="/ama" component={AMA} />
       <Route path="/about" component={About} />
       <Route component={NotFound} />
     </Switch>

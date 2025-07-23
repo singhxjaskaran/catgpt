@@ -1,0 +1,161 @@
+import { useState, useRef, useEffect } from "react";
+import { Send, MessageCircle } from "lucide-react";
+import Layout from "@/components/layout";
+
+interface Message {
+  id: string;
+  text: string;
+  isUser: boolean;
+  timestamp: Date;
+}
+
+export default function AMA() {
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: "welcome",
+      text: "meow meow! Welcome to CatGPT AMA. Ask me anything!",
+      isUser: false,
+      timestamp: new Date()
+    }
+  ]);
+  const [inputText, setInputText] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const generateMeowResponse = () => {
+    const meowVariations = [
+      "meow",
+      "meow meow",
+      "meow meow meow",
+      "meow meow meow meow",
+      "meow meow meow meow meow",
+      "MEOW!",
+      "meow?",
+      "meow meow?",
+      "meow...",
+      "meow meow meow!",
+      "purr meow",
+      "meow purr meow",
+      "*meow*",
+      "meow~ meow~",
+      "meow meow meow meow meow meow"
+    ];
+    
+    return meowVariations[Math.floor(Math.random() * meowVariations.length)];
+  };
+
+  const handleSendMessage = () => {
+    if (!inputText.trim()) return;
+
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      text: inputText,
+      isUser: true,
+      timestamp: new Date()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInputText("");
+
+    // Generate cat response after a short delay
+    setTimeout(() => {
+      const catResponse: Message = {
+        id: (Date.now() + 1).toString(),
+        text: generateMeowResponse(),
+        isUser: false,
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, catResponse]);
+    }, 500 + Math.random() * 1000); // Random delay between 0.5-1.5 seconds
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  return (
+    <Layout>
+      {/* AMA Header */}
+      <div className="mb-6">
+        <div className="flex items-center mb-4">
+          <MessageCircle className="w-8 h-8 text-neon-pink mr-3" />
+          <h2 className="text-2xl font-pixel text-neon-pink">
+            [ AMA - ASK ME ANYTHING ]
+          </h2>
+        </div>
+        <div className="text-retro-gray text-sm">
+          CATGPT AI CHAT INTERFACE • ASK QUESTIONS, GET MEOWS
+        </div>
+      </div>
+
+      {/* Chat Container */}
+      <div className="bg-crt-dark border-2 border-neon-pink rounded-lg h-96 flex flex-col">
+        {/* Messages Area */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {messages.map((message) => (
+            <div
+              key={message.id}
+              className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
+            >
+              <div
+                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                  message.isUser
+                    ? 'bg-terminal-green text-black'
+                    : 'bg-neon-pink bg-opacity-20 border border-neon-pink text-neon-pink'
+                }`}
+              >
+                <div className="font-pixel text-sm">{message.text}</div>
+                <div className="text-xs opacity-70 mt-1">
+                  {message.timestamp.toLocaleTimeString()}
+                </div>
+              </div>
+            </div>
+          ))}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Input Area */}
+        <div className="border-t border-neon-pink p-4">
+          <div className="flex space-x-2">
+            <input
+              type="text"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Ask me anything... I'll respond with wisdom (meows)"
+              className="flex-1 bg-black border border-retro-gray rounded px-3 py-2 text-terminal-green font-pixel text-sm focus:border-neon-pink focus:outline-none"
+            />
+            <button
+              onClick={handleSendMessage}
+              disabled={!inputText.trim()}
+              className="retro-btn px-4 py-2 text-xs disabled:opacity-50 disabled:cursor-not-allowed hover:bg-neon-pink hover:text-black transition-colors"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Chat Instructions */}
+      <div className="mt-6 bg-crt-dark border border-retro-gray rounded p-4">
+        <h3 className="text-lg font-pixel text-amber mb-3">[ CHAT INSTRUCTIONS ]</h3>
+        <div className="text-retro-gray text-sm space-y-1">
+          <div>• Ask any question and receive profound feline wisdom</div>
+          <div>• Press ENTER to send messages quickly</div>
+          <div>• Each response is uniquely generated by our quantum meow processor</div>
+          <div>• All conversations are stored in the void (not really)</div>
+        </div>
+      </div>
+    </Layout>
+  );
+}

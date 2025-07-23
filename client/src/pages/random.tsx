@@ -18,11 +18,18 @@ export default function Random() {
 
 
 
-  const generateNewMeme = async () => {
+  const generateNewMeme = async (turboMode = false) => {
     setIsGenerating(true);
     
-    // Add artificial delay for retro effect
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    if (turboMode) {
+      console.log('🚀 TURBO MODE ACTIVATED!');
+      console.log('QUANTUM CAT GENERATOR: OVERCLOCKED');
+      // Minimal delay for turbo mode
+      await new Promise(resolve => setTimeout(resolve, 300));
+    } else {
+      // Add artificial delay for retro effect
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
     
     await refetch();
     setIsGenerating(false);
@@ -82,9 +89,10 @@ export default function Random() {
             </div>
             
             <button
-              onClick={generateNewMeme}
+              onClick={(e) => generateNewMeme(e.shiftKey)}
               disabled={isGenerating || isLoading}
-              className="retro-btn px-8 py-4 text-amber font-pixel text-lg disabled:opacity-50"
+              className="retro-btn px-8 py-4 text-amber font-pixel text-lg disabled:opacity-50 hover:bg-amber hover:text-black transition-colors"
+              title="Tip: Hold SHIFT while clicking for TURBO MODE!"
             >
               {isGenerating ? (
                 <>

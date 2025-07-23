@@ -12,7 +12,11 @@ export default function Layout({ children }: LayoutProps) {
     const saved = localStorage.getItem('catgpt-sound-enabled');
     return saved ? JSON.parse(saved) : false;
   });
+  const [konamiTriggered, setKonamiTriggered] = useState(false);
+  const [devMode, setDevMode] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const konamiSequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
+  const konamiProgress = useRef<string[]>([]);
 
   // Audio management
   useEffect(() => {
@@ -27,6 +31,31 @@ export default function Layout({ children }: LayoutProps) {
       }
     }
   }, [soundEnabled]);
+
+  // Konami code detection
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Handle CTRL+ALT+C for konami code
+      if (e.ctrlKey && e.altKey && e.code === 'KeyC') {
+        e.preventDefault();
+        setKonamiTriggered(true);
+        setTimeout(() => setKonamiTriggered(false), 5000);
+        return;
+      }
+
+      // Track konami sequence
+      konamiProgress.current = [...konamiProgress.current, e.code].slice(-konamiSequence.length);
+      
+      if (JSON.stringify(konamiProgress.current) === JSON.stringify(konamiSequence)) {
+        setKonamiTriggered(true);
+        setTimeout(() => setKonamiTriggered(false), 5000);
+        konamiProgress.current = [];
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Handle user click to enable audio (required by many browsers)
   const handleSoundToggle = () => {
@@ -45,13 +74,20 @@ export default function Layout({ children }: LayoutProps) {
     { path: "/", label: "HOME", active: location === "/" },
     { path: "/search", label: "SEARCH", active: location.startsWith("/search") },
     { path: "/random", label: "RANDOM", active: location === "/random" },
+    { path: "/ama", label: "AMA", active: location === "/ama" },
     { path: "/about", label: "ABOUT", active: location === "/about" }
   ];
 
   return (
     <div className="min-h-screen p-4 bg-gradient-to-b from-gray-900 to-black">
       <div className="max-w-7xl mx-auto crt-effect p-8 relative">
-        <div className="scanline"></div>
+        <div 
+          className="scanline cursor-pointer" 
+          onClick={() => {
+            setDevMode(!devMode);
+            console.log(devMode ? 'Developer mode: OFF' : 'Developer mode: ON');
+          }}
+        ></div>
         
         {/* Header */}
         <header className="text-center mb-8 relative z-10">
@@ -68,7 +104,18 @@ export default function Layout({ children }: LayoutProps) {
             `}</pre>
           </div>
           <Link href="/">
-            <h1 className="text-4xl font-pixel terminal-text mb-2 cursor-pointer hover:text-amber transition-colors">
+            <h1 
+              className="text-4xl font-pixel terminal-text mb-2 cursor-pointer hover:text-amber transition-colors"
+              onDoubleClick={() => {
+                setDevMode(!devMode);
+                console.log('🚀 RETRO BOOT SEQUENCE INITIATED...');
+                console.log('CATGPT v2.1.85 LOADING...');
+                console.log('FELINE PROCESSING UNIT: ONLINE');
+                console.log('CAT MEMORY: 640KB FREE');
+                console.log('MEME DATABASE: CONNECTED');
+                console.log('SYSTEM READY FOR CAT OPERATIONS');
+              }}
+            >
               CATGPT v2.1.85
             </h1>
           </Link>
@@ -147,6 +194,35 @@ export default function Layout({ children }: LayoutProps) {
         <div className="fixed bottom-16 right-4 z-40 bg-crt-dark border border-terminal-green rounded p-2">
           <div className="text-xs text-terminal-green font-pixel">
             ♪ NOW PLAYING: "LET IT HAPPEN" - TAME IMPALA ♪
+          </div>
+        </div>
+      )}
+
+      {/* Konami Code Easter Egg */}
+      {konamiTriggered && (
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-90 flex items-center justify-center">
+          <div className="bg-crt-dark border-2 border-neon-pink rounded-lg p-8 max-w-md text-center">
+            <div className="text-neon-pink font-pixel text-xl mb-4">
+              🐱 KONAMI CODE ACTIVATED! 🐱
+            </div>
+            <div className="text-terminal-green text-sm space-y-2">
+              <div>QUANTUM CAT PROCESSOR: OVERCLOCKED</div>
+              <div>MEME GENERATION: TURBO MODE ENABLED</div>
+              <div>FELINE ALGORITHMS: MAXIMUM PURR</div>
+              <div>SECRET DEVELOPER POWERS: UNLOCKED</div>
+            </div>
+            <div className="mt-4 text-amber text-xs">
+              You have discovered the ancient cat wisdom!
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Developer Mode Indicator */}
+      {devMode && (
+        <div className="fixed top-4 left-4 z-40 bg-amber bg-opacity-20 border border-amber rounded p-2">
+          <div className="text-xs text-amber font-pixel">
+            DEV MODE: ON
           </div>
         </div>
       )}
