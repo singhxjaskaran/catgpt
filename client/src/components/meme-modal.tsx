@@ -1,6 +1,4 @@
-import { X, Heart, Share, Download, Eye, Copy } from "lucide-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { X, Share, Download, Eye, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Meme } from "@shared/schema";
 
@@ -8,36 +6,10 @@ interface MemeModalProps {
   meme: Meme;
   isOpen: boolean;
   onClose: () => void;
-  isFavorite?: boolean;
 }
 
-export default function MemeModal({ meme, isOpen, onClose, isFavorite = false }: MemeModalProps) {
+export default function MemeModal({ meme, isOpen, onClose }: MemeModalProps) {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
-
-  const favoriteMutation = useMutation({
-    mutationFn: async () => {
-      if (isFavorite) {
-        await apiRequest("DELETE", `/api/favorites/${meme.id}`);
-      } else {
-        await apiRequest("POST", "/api/favorites", { memeId: meme.id });
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/favorites"] });
-      toast({
-        title: isFavorite ? "Removed from favorites" : "Added to favorites",
-        description: `${meme.title} ${isFavorite ? 'removed from' : 'added to'} your favorites`,
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to update favorites",
-        variant: "destructive",
-      });
-    },
-  });
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -168,17 +140,6 @@ export default function MemeModal({ meme, isOpen, onClose, isFavorite = false }:
 
           {/* Actions */}
           <div className="flex justify-center space-x-4">
-            <button
-              onClick={() => favoriteMutation.mutate()}
-              disabled={favoriteMutation.isPending}
-              className={`retro-btn px-6 py-2 flex items-center gap-2 ${
-                isFavorite ? 'text-neon-pink' : ''
-              }`}
-            >
-              <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
-              {isFavorite ? 'UNFAVORITE' : 'FAVORITE'}
-            </button>
-            
             <button
               onClick={handleCopyImage}
               className="retro-btn px-6 py-2 flex items-center gap-2"

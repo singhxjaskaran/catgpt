@@ -16,12 +16,7 @@ export default function Random() {
     refetchOnWindowFocus: false,
   });
 
-  // Fetch favorites to determine if current meme is favorited
-  const { data: favorites = [] } = useQuery<Meme[]>({
-    queryKey: ["/api/favorites"],
-  });
 
-  const favoriteIds = new Set(favorites.map(f => f.id));
 
   const generateNewMeme = async () => {
     setIsGenerating(true);
@@ -130,7 +125,6 @@ export default function Random() {
               </h3>
               <MemeCard
                 meme={randomMeme}
-                isFavorite={favoriteIds.has(randomMeme.id)}
                 onView={handleViewMeme}
               />
             </div>
@@ -170,7 +164,6 @@ export default function Random() {
           meme={selectedMeme}
           isOpen={!!selectedMeme}
           onClose={() => setSelectedMeme(null)}
-          isFavorite={favoriteIds.has(selectedMeme.id)}
         />
       )}
     </Layout>

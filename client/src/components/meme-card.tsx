@@ -1,44 +1,16 @@
 import { useState } from "react";
-import { Heart, Eye, Share, Copy } from "lucide-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { Eye, Share, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Meme } from "@shared/schema";
 
 interface MemeCardProps {
   meme: Meme;
-  isFavorite?: boolean;
   onView?: (meme: Meme) => void;
 }
 
-export default function MemeCard({ meme, isFavorite = false, onView }: MemeCardProps) {
+export default function MemeCard({ meme, onView }: MemeCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const { toast } = useToast();
-  const queryClient = useQueryClient();
-
-  const favoriteMutation = useMutation({
-    mutationFn: async () => {
-      if (isFavorite) {
-        await apiRequest("DELETE", `/api/favorites/${meme.id}`);
-      } else {
-        await apiRequest("POST", "/api/favorites", { memeId: meme.id });
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/favorites"] });
-      toast({
-        title: isFavorite ? "Removed from favorites" : "Added to favorites",
-        description: `${meme.title} ${isFavorite ? 'removed from' : 'added to'} your favorites`,
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to update favorites",
-        variant: "destructive",
-      });
-    },
-  });
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -149,16 +121,6 @@ export default function MemeCard({ meme, isFavorite = false, onView }: MemeCardP
           }}
         >
           VIEW
-        </button>
-        <button 
-          className={`retro-btn px-3 py-1 text-xs ${isFavorite ? 'text-neon-pink' : ''}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            favoriteMutation.mutate();
-          }}
-          disabled={favoriteMutation.isPending}
-        >
-          <Heart className={`w-3 h-3 ${isFavorite ? 'fill-current' : ''}`} />
         </button>
         <button 
           className="retro-btn px-3 py-1 text-xs"

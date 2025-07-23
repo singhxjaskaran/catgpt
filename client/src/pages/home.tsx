@@ -21,17 +21,10 @@ export default function Home() {
     queryKey: ["/api/stats"],
   });
 
-  // Fetch favorites to determine which memes are favorited
-  const { data: favorites = [] } = useQuery<Meme[]>({
-    queryKey: ["/api/favorites"],
-  });
-
   // Fetch categories
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
   });
-
-  const favoriteIds = new Set(favorites.map(f => f.id));
 
   const handleSearch = (query: string) => {
     setLocation(`/search?q=${encodeURIComponent(query)}`);
@@ -63,12 +56,6 @@ export default function Home() {
             {stats?.categories || "---"}
           </div>
           <div className="text-xs text-retro-gray">CATEGORIES</div>
-        </div>
-        <div className="bg-crt-dark border border-retro-gray p-4 text-center">
-          <div className="text-2xl text-terminal-green font-pixel">
-            {stats?.favorites || "∞"}
-          </div>
-          <div className="text-xs text-retro-gray">FAVORITES</div>
         </div>
         <div className="bg-crt-dark border border-retro-gray p-4 text-center">
           <div className="text-2xl text-amber font-pixel">
@@ -109,7 +96,6 @@ export default function Home() {
               <MemeCard
                 key={meme.id}
                 meme={meme}
-                isFavorite={favoriteIds.has(meme.id)}
                 onView={handleViewMeme}
               />
             ))}
@@ -159,7 +145,6 @@ export default function Home() {
           meme={selectedMeme}
           isOpen={!!selectedMeme}
           onClose={() => setSelectedMeme(null)}
-          isFavorite={favoriteIds.has(selectedMeme.id)}
         />
       )}
     </Layout>

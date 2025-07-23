@@ -29,12 +29,7 @@ export default function Categories() {
     enabled: !!selectedCategory,
   });
 
-  // Fetch favorites to determine which memes are favorited
-  const { data: favorites = [] } = useQuery<Meme[]>({
-    queryKey: ["/api/favorites"],
-  });
 
-  const favoriteIds = new Set(favorites.map(f => f.id));
 
   const handleCategorySelect = (categoryName: string) => {
     setSelectedCategory(categoryName);
@@ -132,7 +127,6 @@ export default function Categories() {
                 <MemeCard
                   key={meme.id}
                   meme={meme}
-                  isFavorite={favoriteIds.has(meme.id)}
                   onView={handleViewMeme}
                 />
               ))}
@@ -147,7 +141,6 @@ export default function Categories() {
           meme={selectedMeme}
           isOpen={!!selectedMeme}
           onClose={() => setSelectedMeme(null)}
-          isFavorite={favoriteIds.has(selectedMeme.id)}
         />
       )}
     </Layout>

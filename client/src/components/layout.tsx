@@ -12,8 +12,6 @@ export default function Layout({ children }: LayoutProps) {
   const navItems = [
     { path: "/", label: "SEARCH", active: location === "/" },
     { path: "/random", label: "RANDOM", active: location === "/random" },
-    { path: "/favorites", label: "FAVORITES", active: location === "/favorites" },
-    { path: "/categories", label: "CATEGORIES", active: location === "/categories" },
     { path: "/about", label: "ABOUT", active: location === "/about" }
   ];
 
