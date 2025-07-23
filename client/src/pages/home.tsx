@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import Layout from "@/components/layout";
@@ -7,14 +7,67 @@ import MemeModal from "@/components/meme-modal";
 import SearchTerminal from "@/components/search-terminal";
 import type { TenorMeme, Stats, Category } from "@shared/schema";
 
+interface MemesResponse {
+  memes: TenorMeme[];
+  nextPos: string | null;
+  hasMore: boolean;
+}
+
 export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedMeme, setSelectedMeme] = useState<TenorMeme | null>(null);
+  const [allMemes, setAllMemes] = useState<TenorMeme[]>([]);
+  const [nextPos, setNextPos] = useState<string | null>(null);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
-  // Fetch recent memes
-  const { data: memes = [], isLoading: memesLoading } = useQuery<TenorMeme[]>({
+  // Fetch initial memes
+  const { data: initialData, isLoading: memesLoading } = useQuery<MemesResponse>({
     queryKey: ["/api/memes"],
+    queryFn: async () => {
+      const response = await fetch("/api/memes?limit=20");
+      if (!response.ok) throw new Error('Failed to fetch memes');
+      return response.json();
+    },
   });
+
+  // Update memes when initial data loads
+  useEffect(() => {
+    if (initialData) {
+      setAllMemes(initialData.memes);
+      setNextPos(initialData.nextPos);
+    }
+  }, [initialData]);
+
+  // Load more memes function
+  const loadMoreMemes = useCallback(async () => {
+    if (!nextPos || isLoadingMore) return;
+    
+    setIsLoadingMore(true);
+    try {
+      const response = await fetch(`/api/memes?limit=20&pos=${nextPos}`);
+      if (!response.ok) throw new Error('Failed to fetch more memes');
+      
+      const data: MemesResponse = await response.json();
+      setAllMemes(prev => [...prev, ...data.memes]);
+      setNextPos(data.nextPos);
+    } catch (error) {
+      console.error('Failed to load more memes:', error);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [nextPos, isLoadingMore]);
+
+  // Infinite scroll effect
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.innerHeight + document.documentElement.scrollTop >= document.documentElement.offsetHeight - 1000) {
+        loadMoreMemes();
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [loadMoreMemes]);
 
   // Fetch stats
   const { data: stats } = useQuery<Stats>({
@@ -91,23 +144,64 @@ export default function Home() {
             ))}
           </div>
         ) : (
-          <div className="masonry-grid">
-            {memes.slice(0, 8).map((meme) => (
-              <div 
-                key={meme.id}
-                className="masonry-item break-inside-avoid mb-6"
-                style={{
-                  width: '100%',
-                  maxWidth: meme.aspectRatio > 1.5 ? '400px' : meme.aspectRatio < 0.7 ? '250px' : '320px'
-                }}
-              >
-                <MemeCard
-                  meme={meme}
-                  onView={handleViewMeme}
-                />
+          <>
+            <div className="masonry-grid">
+              {allMemes?.map((meme) => (
+                <div 
+                  key={meme.id}
+                  className="masonry-item break-inside-avoid mb-6"
+                  style={{
+                    width: '100%',
+                    maxWidth: meme.aspectRatio > 1.5 ? '400px' : meme.aspectRatio < 0.7 ? '250px' : '320px'
+                  }}
+                >
+                  <MemeCard
+                    meme={meme}
+                    onView={handleViewMeme}
+                  />
+                </div>
+              ))}
+            </div>
+            
+            {/* Loading indicator for infinite scroll */}
+            {isLoadingMore && (
+              <div className="text-center py-8">
+                <div className="text-terminal-green font-pixel animate-pulse-green">
+                  [ LOADING MORE CAT GIFS... ]
+                </div>
+                <div className="text-retro-gray text-sm mt-2">
+                  FETCHING FROM TENOR DATABASE
+                </div>
               </div>
-            ))}
-          </div>
+            )}
+            
+            {/* Load More Button */}
+            {nextPos && !isLoadingMore && (
+              <div className="text-center py-8">
+                <button 
+                  onClick={loadMoreMemes}
+                  className="retro-btn px-8 py-3 text-amber font-pixel"
+                >
+                  LOAD MORE CAT GIFS
+                </button>
+                <div className="text-retro-gray text-xs mt-2">
+                  OR SCROLL DOWN FOR AUTOMATIC LOADING
+                </div>
+              </div>
+            )}
+            
+            {/* End of results indicator */}
+            {!nextPos && allMemes && allMemes.length > 0 && (
+              <div className="text-center py-8">
+                <div className="text-amber font-pixel">
+                  [ END OF CAT GIF DATABASE ]
+                </div>
+                <div className="text-retro-gray text-sm mt-2">
+                  NO MORE GIFS TO LOAD • SCROLL UP TO REVIEW
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 

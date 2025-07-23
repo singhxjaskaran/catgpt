@@ -14,7 +14,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ message: "Tenor API key not configured" });
       }
 
-      const tenorUrl = `https://tenor.googleapis.com/v2/search?q=cat%20funny&key=${tenorApiKey}&client_key=catgpt&limit=8&media_filter=gif`;
+      // Support pagination
+      const limit = parseInt(req.query.limit as string) || 20;
+      const pos = req.query.pos as string || "";
+      
+      let tenorUrl = `https://tenor.googleapis.com/v2/search?q=cat%20funny&key=${tenorApiKey}&client_key=catgpt&limit=${limit}&media_filter=gif`;
+      if (pos) {
+        tenorUrl += `&pos=${pos}`;
+      }
       
       const response = await fetch(tenorUrl);
       if (!response.ok) {
@@ -40,13 +47,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         aspectRatio: gif.media_formats.gif?.dims ? gif.media_formats.gif.dims[0] / gif.media_formats.gif.dims[1] : 1
       }));
 
-      res.json(memes);
+      res.json({
+        memes,
+        nextPos: data.next || null,
+        hasMore: !!data.next
+      });
     } catch (error) {
       console.error('Featured cat GIFs error:', error);
       // Fallback to local storage if Tenor fails
       try {
         const memes = await storage.getAllMemes();
-        res.json(memes);
+        res.json({
+          memes,
+          nextPos: null,
+          hasMore: false
+        });
       } catch (fallbackError) {
         res.status(500).json({ message: "Failed to fetch cat GIFs" });
       }
