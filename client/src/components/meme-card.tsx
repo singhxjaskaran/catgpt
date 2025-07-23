@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Eye, Share, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import type { Meme } from "@shared/schema";
+import type { TenorMeme } from "@shared/schema";
 
 interface MemeCardProps {
-  meme: Meme;
-  onView?: (meme: Meme) => void;
+  meme: TenorMeme;
+  onView?: (meme: TenorMeme) => void;
 }
 
 export default function MemeCard({ meme, onView }: MemeCardProps) {

@@ -5,12 +5,12 @@ import Layout from "@/components/layout";
 import MemeCard from "@/components/meme-card";
 import MemeModal from "@/components/meme-modal";
 import SearchTerminal from "@/components/search-terminal";
-import type { Meme } from "@shared/schema";
+import type { TenorMeme } from "@shared/schema";
 
 export default function Search() {
   const [location, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedMeme, setSelectedMeme] = useState<Meme | null>(null);
+  const [selectedMeme, setSelectedMeme] = useState<TenorMeme | null>(null);
 
   // Extract query from URL
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function Search() {
   }, [location]);
 
   // Fetch search results
-  const { data: searchResults = [], isLoading: searchLoading } = useQuery<Meme[]>({
+  const { data: searchResults = [], isLoading: searchLoading } = useQuery<TenorMeme[]>({
     queryKey: ["/api/memes/search", searchQuery],
     queryFn: async () => {
       const response = await fetch(`/api/memes/search?q=${encodeURIComponent(searchQuery)}`);
@@ -39,7 +39,7 @@ export default function Search() {
     setLocation(`/search?q=${encodeURIComponent(query)}`);
   };
 
-  const handleViewMeme = (meme: Meme) => {
+  const handleViewMeme = (meme: TenorMeme) => {
     setSelectedMeme(meme);
   };
 
@@ -108,13 +108,21 @@ export default function Search() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="masonry-grid">
             {searchResults.map((meme) => (
-              <MemeCard
+              <div 
                 key={meme.id}
-                meme={meme}
-                onView={handleViewMeme}
-              />
+                className="masonry-item break-inside-avoid mb-6"
+                style={{
+                  width: '100%',
+                  maxWidth: meme.aspectRatio > 1.5 ? '400px' : meme.aspectRatio < 0.7 ? '250px' : '320px'
+                }}
+              >
+                <MemeCard
+                  meme={meme}
+                  onView={handleViewMeme}
+                />
+              </div>
             ))}
           </div>
         )}

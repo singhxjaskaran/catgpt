@@ -4,14 +4,14 @@ import { Shuffle, RefreshCw } from "lucide-react";
 import Layout from "@/components/layout";
 import MemeCard from "@/components/meme-card";
 import MemeModal from "@/components/meme-modal";
-import type { Meme } from "@shared/schema";
+import type { TenorMeme } from "@shared/schema";
 
 export default function Random() {
-  const [selectedMeme, setSelectedMeme] = useState<Meme | null>(null);
+  const [selectedMeme, setSelectedMeme] = useState<TenorMeme | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
 
   // Fetch random meme
-  const { data: randomMeme, refetch, isLoading } = useQuery<Meme>({
+  const { data: randomMeme, refetch, isLoading } = useQuery<TenorMeme>({
     queryKey: ["/api/memes/random"],
     refetchOnWindowFocus: false,
   });
@@ -28,7 +28,7 @@ export default function Random() {
     setIsGenerating(false);
   };
 
-  const handleViewMeme = (meme: Meme) => {
+  const handleViewMeme = (meme: TenorMeme) => {
     setSelectedMeme(meme);
   };
 

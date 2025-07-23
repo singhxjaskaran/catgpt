@@ -34,7 +34,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         rating: Math.floor(Math.random() * 5) + 1,
         tags: gif.tags || [],
         viewCount: Math.floor(Math.random() * 10000) + 100,
-        created: new Date().toISOString()
+        created: new Date().toISOString(),
+        width: gif.media_formats.gif?.dims?.[0] || gif.media_formats.mediumgif?.dims?.[0] || 300,
+        height: gif.media_formats.gif?.dims?.[1] || gif.media_formats.mediumgif?.dims?.[1] || 300,
+        aspectRatio: gif.media_formats.gif?.dims ? gif.media_formats.gif.dims[0] / gif.media_formats.gif.dims[1] : 1
       }));
 
       res.json(memes);
@@ -86,7 +89,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         rating: Math.floor(Math.random() * 5) + 1,
         tags: gif.tags || [],
         viewCount: Math.floor(Math.random() * 10000) + 100,
-        created: new Date().toISOString()
+        created: new Date().toISOString(),
+        width: gif.media_formats.gif?.dims?.[0] || gif.media_formats.mediumgif?.dims?.[0] || 300,
+        height: gif.media_formats.gif?.dims?.[1] || gif.media_formats.mediumgif?.dims?.[1] || 300,
+        aspectRatio: gif.media_formats.gif?.dims ? gif.media_formats.gif.dims[0] / gif.media_formats.gif.dims[1] : 1
       }));
 
       res.json(memes);
@@ -143,7 +149,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         rating: Math.floor(Math.random() * 5) + 1,
         tags: gif.tags || [],
         viewCount: Math.floor(Math.random() * 10000) + 100,
-        created: new Date().toISOString()
+        created: new Date().toISOString(),
+        width: gif.media_formats.gif?.dims?.[0] || gif.media_formats.mediumgif?.dims?.[0] || 300,
+        height: gif.media_formats.gif?.dims?.[1] || gif.media_formats.mediumgif?.dims?.[1] || 300,
+        aspectRatio: gif.media_formats.gif?.dims ? gif.media_formats.gif.dims[0] / gif.media_formats.gif.dims[1] : 1
       };
 
       res.json(meme);

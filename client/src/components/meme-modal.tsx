@@ -1,9 +1,9 @@
 import { X, Share, Download, Eye, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import type { Meme } from "@shared/schema";
+import type { TenorMeme } from "@shared/schema";
 
 interface MemeModalProps {
-  meme: Meme;
+  meme: TenorMeme;
   isOpen: boolean;
   onClose: () => void;
 }

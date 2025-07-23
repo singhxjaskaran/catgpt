@@ -67,3 +67,12 @@ export interface Stats {
   favorites: number;
   online: number;
 }
+
+// Extended meme interface for Tenor GIFs with dimensions
+export interface TenorMeme extends Omit<Meme, 'id'> {
+  id: string; // Tenor IDs are strings
+  width: number;
+  height: number;
+  aspectRatio: number;
+  created: string;
+}
