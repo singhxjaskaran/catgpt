@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import Layout from "@/components/layout";
 import MemeCard from "@/components/meme-card";
 import MemeModal from "@/components/meme-modal";
-import SearchTerminal from "@/components/search-terminal";
+
 import type { TenorMeme, Stats, Category } from "@shared/schema";
 
 interface MemesResponse {
@@ -85,9 +85,7 @@ export default function Home() {
     queryKey: ["/api/categories"],
   });
 
-  const handleSearch = (query: string) => {
-    setLocation(`/search?q=${encodeURIComponent(query)}`);
-  };
+
 
   const handleViewMeme = (meme: TenorMeme) => {
     setSelectedMeme(meme);
@@ -99,11 +97,6 @@ export default function Home() {
 
   return (
     <Layout>
-      {/* Search Terminal */}
-      <SearchTerminal onSearch={handleSearch} />
-
-
-
       {/* Meme Gallery */}
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">

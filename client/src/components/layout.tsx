@@ -10,7 +10,8 @@ export default function Layout({ children }: LayoutProps) {
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const navItems = [
-    { path: "/", label: "SEARCH", active: location === "/" },
+    { path: "/", label: "HOME", active: location === "/" },
+    { path: "/search", label: "SEARCH", active: location.startsWith("/search") },
     { path: "/random", label: "RANDOM", active: location === "/random" },
     { path: "/about", label: "ABOUT", active: location === "/about" }
   ];
