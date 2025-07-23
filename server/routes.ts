@@ -273,6 +273,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Image proxy endpoint to bypass CORS for clipboard copying
+  app.get("/api/proxy-image", async (req, res) => {
+    try {
+      const { url } = req.query;
+      
+      if (!url || typeof url !== 'string') {
+        return res.status(400).json({ message: "Image URL is required" });
+      }
+
+      // Validate that it's a Tenor URL for security
+      if (!url.startsWith('https://media.tenor.com/')) {
+        return res.status(400).json({ message: "Only Tenor URLs are allowed" });
+      }
+
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch image: ${response.status}`);
+      }
+
+      // Get the content type from the original response
+      const contentType = response.headers.get('content-type') || 'image/gif';
+      
+      // Set appropriate headers
+      res.set({
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=3600', // Cache for 1 hour
+        'Access-Control-Allow-Origin': '*',
+      });
+
+      // Pipe the image data directly to the response
+      const buffer = await response.arrayBuffer();
+      res.send(Buffer.from(buffer));
+      
+    } catch (error) {
+      console.error('Image proxy error:', error);
+      res.status(500).json({ message: "Failed to fetch image" });
+    }
+  });
+
   // Stats endpoint
   app.get("/api/stats", async (req, res) => {
     try {

@@ -45,20 +45,57 @@ export default function MemeCard({ meme, onView }: MemeCardProps) {
         return;
       }
 
-      // Simple fallback: copy image URL (more reliable than image blob)
-      await navigator.clipboard.writeText(meme.imageUrl);
       toast({
-        title: "GIF URL copied!",
-        description: "You can paste this link anywhere to share the GIF",
+        title: "Copying GIF...",
+        description: "Please wait while we fetch the image",
       });
+
+      // Fetch the image through our server to bypass CORS
+      const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(meme.imageUrl)}`;
+      const response = await fetch(proxyUrl);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch image');
+      }
+      
+      const blob = await response.blob();
+      
+      // Check if ClipboardItem is supported for image copying
+      if (window.ClipboardItem && blob.type.startsWith('image/')) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            [blob.type]: blob
+          })
+        ]);
+        toast({
+          title: "GIF copied!",
+          description: "The cat GIF is now in your clipboard. Paste it anywhere!",
+        });
+      } else {
+        // Fallback to URL if image copying not supported
+        await navigator.clipboard.writeText(meme.imageUrl);
+        toast({
+          title: "GIF URL copied!",
+          description: "Your browser doesn't support image copying. URL copied instead.",
+        });
+      }
       
     } catch (error) {
       console.error('Copy failed:', error);
-      toast({
-        title: "Copy failed",
-        description: "Could not copy to clipboard. Try right-clicking the image.",
-        variant: "destructive",
-      });
+      // Final fallback to URL
+      try {
+        await navigator.clipboard.writeText(meme.imageUrl);
+        toast({
+          title: "URL copied instead",
+          description: "Couldn't copy the image, but copied the GIF URL",
+        });
+      } catch (urlError) {
+        toast({
+          title: "Copy failed",
+          description: "Could not copy to clipboard. Try right-clicking the image.",
+          variant: "destructive",
+        });
+      }
     }
   };
 
