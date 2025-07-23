@@ -40,9 +40,6 @@ export default function Layout({ children }: LayoutProps) {
             </h1>
           </Link>
           <p className="text-amber text-lg">RETRO CAT MEME SEARCH ENGINE</p>
-          <div className="text-xs text-retro-gray mt-2">
-            [SYSTEM READY] • [MEMES LOADED] • [CATS INITIALIZED]
-          </div>
         </header>
         
         {/* Navigation */}
