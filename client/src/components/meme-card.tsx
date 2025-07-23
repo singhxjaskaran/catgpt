@@ -35,31 +35,28 @@ export default function MemeCard({ meme, onView }: MemeCardProps) {
 
   const handleCopyImage = async () => {
     try {
-      const response = await fetch(meme.imageUrl);
-      const blob = await response.blob();
-      
-      if (navigator.clipboard && window.ClipboardItem) {
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            [blob.type]: blob
-          })
-        ]);
+      // Check if clipboard API is available
+      if (!navigator.clipboard) {
         toast({
-          title: "Image copied!",
-          description: `${meme.title} copied to clipboard`,
+          title: "Copy not supported",
+          description: "Clipboard API not available in this browser",
+          variant: "destructive",
         });
-      } else {
-        // Fallback: copy image URL
-        await navigator.clipboard.writeText(meme.imageUrl);
-        toast({
-          title: "Image URL copied!",
-          description: "Image URL copied to clipboard",
-        });
+        return;
       }
+
+      // Simple fallback: copy image URL (more reliable than image blob)
+      await navigator.clipboard.writeText(meme.imageUrl);
+      toast({
+        title: "GIF URL copied!",
+        description: "You can paste this link anywhere to share the GIF",
+      });
+      
     } catch (error) {
+      console.error('Copy failed:', error);
       toast({
         title: "Copy failed",
-        description: "Could not copy image to clipboard",
+        description: "Could not copy to clipboard. Try right-clicking the image.",
         variant: "destructive",
       });
     }

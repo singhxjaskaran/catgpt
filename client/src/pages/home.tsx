@@ -48,7 +48,13 @@ export default function Home() {
       if (!response.ok) throw new Error('Failed to fetch more memes');
       
       const data: MemesResponse = await response.json();
-      setAllMemes(prev => [...prev, ...data.memes]);
+      
+      // Filter out duplicates to prevent React key warnings
+      setAllMemes(prev => {
+        const existingIds = new Set(prev.map(meme => meme.id));
+        const newMemes = data.memes.filter(meme => !existingIds.has(meme.id));
+        return [...prev, ...newMemes];
+      });
       setNextPos(data.nextPos);
     } catch (error) {
       console.error('Failed to load more memes:', error);
