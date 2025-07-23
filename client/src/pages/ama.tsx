@@ -110,7 +110,7 @@ export default function AMA() {
               <div
                 className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
                   message.isUser
-                    ? 'bg-terminal-green text-black'
+                    ? 'bg-blue-500 text-white'
                     : 'bg-neon-pink bg-opacity-20 border border-neon-pink text-neon-pink'
                 }`}
               >
