@@ -102,32 +102,12 @@ export default function Home() {
       {/* Search Terminal */}
       <SearchTerminal onSearch={handleSearch} />
 
-      {/* Stats Display */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-crt-dark border border-retro-gray p-4 text-center">
-          <div className="text-2xl text-amber font-pixel">
-            {stats?.totalMemes || "---"}
-          </div>
-          <div className="text-xs text-retro-gray">TOTAL MEMES</div>
-        </div>
-        <div className="bg-crt-dark border border-retro-gray p-4 text-center">
-          <div className="text-2xl text-neon-pink font-pixel">
-            {stats?.categories || "---"}
-          </div>
-          <div className="text-xs text-retro-gray">CATEGORIES</div>
-        </div>
-        <div className="bg-crt-dark border border-retro-gray p-4 text-center">
-          <div className="text-2xl text-amber font-pixel">
-            {stats?.online || "---"}
-          </div>
-          <div className="text-xs text-retro-gray">USERS ONLINE</div>
-        </div>
-      </div>
+
 
       {/* Meme Gallery */}
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-pixel terminal-text">[ LIVE CAT GIFS FROM TENOR ]</h2>
+          <h2 className="text-2xl font-pixel terminal-text">[ DOOMSCROLL CAT GIFS ]</h2>
           <div className="flex space-x-2">
             <button className="retro-btn px-4 py-2 text-xs">GRID</button>
             <button className="retro-btn px-4 py-2 text-xs opacity-50">LIST</button>
