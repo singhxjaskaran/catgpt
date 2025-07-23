@@ -7,7 +7,11 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    // Load sound preference from localStorage, default to false
+    const saved = localStorage.getItem('catgpt-sound-enabled');
+    return saved ? JSON.parse(saved) : false;
+  });
   const audioRef = useRef<HTMLAudioElement>(null);
 
   // Audio management
@@ -26,8 +30,12 @@ export default function Layout({ children }: LayoutProps) {
 
   // Handle user click to enable audio (required by many browsers)
   const handleSoundToggle = () => {
-    setSoundEnabled(!soundEnabled);
-    if (!soundEnabled && audioRef.current) {
+    const newSoundState = !soundEnabled;
+    setSoundEnabled(newSoundState);
+    // Persist sound preference to localStorage
+    localStorage.setItem('catgpt-sound-enabled', JSON.stringify(newSoundState));
+    
+    if (newSoundState && audioRef.current) {
       // User interaction enables audio
       audioRef.current.play().catch(console.error);
     }
@@ -129,10 +137,8 @@ export default function Layout({ children }: LayoutProps) {
         preload="auto"
         style={{ display: 'none' }}
       >
-        {/* Note: Replace with actual "Let It Happen" audio file URL */}
-        {/* For demo purposes, using a silent audio file */}
-        {/* In production, you'd need proper licensing for Tame Impala's music */}
-        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmNcDUOU2+uxeCMFJHfH8N+PQAoUXrPp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGn+DyvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT3OuxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+uxeCMFJHfH8N+PQAoUXrTp66hVFApGnt/yvmNcDUOT2+ux" type="audio/wav" />
+        {/* "Let It Happen" by Tame Impala - slowed + pitched down version */}
+        <source src="https://kavachify.s3.us-east-1.amazonaws.com/Let+It+Happen+(best+part)+(slowed%2Bpitched+down)-Tame+Impala+%5BvWeAJmvE_xY%5D.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
       
