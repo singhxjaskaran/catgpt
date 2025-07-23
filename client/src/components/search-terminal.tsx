@@ -13,6 +13,7 @@ export default function SearchTerminal({ onSearch, isLoading = false }: SearchTe
     e.preventDefault();
     if (query.trim()) {
       onSearch(query.trim());
+      setQuery(""); // Clear input after search
     }
   };
 
@@ -39,15 +40,21 @@ export default function SearchTerminal({ onSearch, isLoading = false }: SearchTe
         <button
           type="submit"
           disabled={isLoading || !query.trim()}
-          className="retro-btn px-6 py-3 text-terminal-green font-pixel disabled:opacity-50"
+          className="retro-btn px-6 py-3 text-terminal-green font-pixel disabled:opacity-50 hover:bg-terminal-green hover:text-black transition-colors"
         >
-          {isLoading ? "SEARCHING..." : "EXECUTE"}
+          {isLoading ? "SEARCHING..." : "SEARCH"}
         </button>
       </form>
       
       <div className="mt-4 text-xs text-retro-gray">
         POWERED BY TENOR API • CAT GIFS ONLY • TRY: "funny", "cute", "grumpy", "dancing"
       </div>
+      
+      {query.trim() && (
+        <div className="mt-2 text-xs text-amber font-pixel">
+          Press SEARCH or ENTER to find "{query}" cat GIFs
+        </div>
+      )}
     </div>
   );
 }
